@@ -1,6 +1,6 @@
 # TelegramAgent
 
-TelegramAgent is a .NET 10 ASP.NET Core application that hosts a Telegram bot through a webhook. It provides the foundation for conversational automation while keeping Telegram request validation, user authorization, update deduplication, and message handling separated into dedicated components.
+TelegramAgent is a .NET 11 ASP.NET Core application that hosts a Telegram bot through a webhook. It provides the foundation for conversational automation while keeping Telegram request validation, user authorization, update deduplication, and message handling separated into dedicated components.
 
 ## How it works
 
@@ -40,7 +40,7 @@ The webhook URI must be publicly reachable over HTTPS for Telegram to deliver up
 
 ## Run locally
 
-The project requires the .NET 10 SDK. After providing valid configuration, run:
+The project requires the .NET 11 SDK. After providing valid configuration, run:
 
 ```bash
 dotnet run --project src/TelegramAgent/TelegramAgent.csproj
