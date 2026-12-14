@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Options;
-using TelegramGpt.Settings;
+using TelegramAgent.Settings;
 
-namespace TelegramGpt.Filters;
+namespace TelegramAgent.Filters;
 
 /// <summary>
 /// Check for "X-Telegram-Bot-Api-Secret-Token"

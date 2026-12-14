@@ -1,8 +1,8 @@
 ﻿using Microsoft.Extensions.Options;
 using Telegram.Bot;
-using TelegramGpt.Settings;
+using TelegramAgent.Settings;
 
-namespace TelegramGpt.Services;
+namespace TelegramAgent.Services;
 
 public class WebhookService(IServiceScopeFactory serviceScopeFactory, IOptions<BotSettings> botOptions) : IHostedService
 {

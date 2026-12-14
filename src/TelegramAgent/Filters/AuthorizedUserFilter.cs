@@ -1,7 +1,7 @@
 using Telegram.Bot.Types;
-using TelegramGpt.Services;
+using TelegramAgent.Services;
 
-namespace TelegramGpt.Filters;
+namespace TelegramAgent.Filters;
 
 /// <summary>
 /// Filters out updates from unauthorized Telegram users.

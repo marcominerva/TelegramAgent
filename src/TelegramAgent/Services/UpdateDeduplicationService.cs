@@ -1,4 +1,4 @@
-namespace TelegramGpt.Services;
+namespace TelegramAgent.Services;
 
 /// <summary>
 /// Detects duplicate Telegram updates using sequential ID comparison

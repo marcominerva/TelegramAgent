@@ -1,4 +1,4 @@
-﻿namespace TelegramGpt.Settings;
+﻿namespace TelegramAgent.Settings;
 
 public class BotSettings
 {

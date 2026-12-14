@@ -1,6 +1,6 @@
-# TelegramGpt
+# TelegramAgent
 
-TelegramGpt is a .NET 10 ASP.NET Core application that hosts a Telegram bot through a webhook. It provides the foundation for conversational automation while keeping Telegram request validation, user authorization, update deduplication, and message handling separated into dedicated components.
+TelegramAgent is a .NET 10 ASP.NET Core application that hosts a Telegram bot through a webhook. It provides the foundation for conversational automation while keeping Telegram request validation, user authorization, update deduplication, and message handling separated into dedicated components.
 
 ## How it works
 
@@ -22,7 +22,7 @@ The bot endpoint always acknowledges filtered, duplicate, or unsupported updates
 
 ## Configuration
 
-Configure the `BotSettings` section in `TelegramGpt/appsettings.local.json` or through another ASP.NET Core configuration provider:
+Configure the `BotSettings` section in `src/TelegramAgent/appsettings.local.json` or through another ASP.NET Core configuration provider:
 
 ```json
 {
@@ -43,7 +43,7 @@ The webhook URI must be publicly reachable over HTTPS for Telegram to deliver up
 The project requires the .NET 10 SDK. After providing valid configuration, run:
 
 ```bash
-dotnet run --project TelegramGpt/TelegramGpt.csproj
+dotnet run --project src/TelegramAgent/TelegramAgent.csproj
 ```
 
 ## Main components

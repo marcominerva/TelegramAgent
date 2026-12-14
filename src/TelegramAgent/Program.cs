@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
-using TelegramGpt.Filters;
-using TelegramGpt.Services;
-using TelegramGpt.Settings;
+using TelegramAgent.Filters;
+using TelegramAgent.Services;
+using TelegramAgent.Settings;
 using TinyHelpers.AspNetCore.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);

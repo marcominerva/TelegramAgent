@@ -1,4 +1,4 @@
-namespace TelegramGpt.Services;
+namespace TelegramAgent.Services;
 
 /// <summary>
 /// A test implementation that authorizes users against a hardcoded list of Telegram user IDs.
