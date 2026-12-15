@@ -22,7 +22,7 @@ builder.Services.AddHttpClient("telegram_bot_client")
         return new TelegramBotClient(options, httpClient);
     });
 
-builder.Services.AddHostedService<WebhookService>();
+builder.Services.AddHostedService<RegisterTelegramWebhookService>();
 
 builder.Services.AddSingleton<UpdateDeduplicationService>();
 builder.Services.AddScoped<IUserAuthorizationService, StaticUserAuthorizationService>();
