@@ -68,8 +68,6 @@ builder.Services.AddRequestLocalization(options =>
 builder.Services.AddDefaultProblemDetails();
 builder.Services.AddDefaultExceptionHandler();
 
-builder.Services.AddOpenApi();
-
 var app = builder.Build();
 await ConfigureDatabaseAsync(app.Services);
 
@@ -79,11 +77,8 @@ app.UseHttpsRedirection();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-app.MapOpenApi();
-app.MapSwaggerUI(setupAction: options =>
-{
-    options.SwaggerEndpoint("/openapi/v1.json", app.Environment.ApplicationName);
-});
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseRouting();
 app.UseRequestRewind();

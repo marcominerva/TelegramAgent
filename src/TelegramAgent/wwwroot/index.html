@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TelegramAgent | Configuration and local setup</title>
+    <link rel="stylesheet" href="css/site.css" />
+</head>
+<body>
+    <main>
+        <h1>TelegramAgent</h1>
+        <p>TelegramAgent is a Telegram bot that echoes your messages. Send a few words and watch them come back in the reply. You can send photos, too.</p>
+        <p><a href="https://github.com/marcominerva/TelegramAgent">View the repository on GitHub</a></p>
+
+        <h2>Configuration and local setup</h2>
+        <p class="note"><strong>Telegram must be able to reach your server over HTTPS.</strong> For local testing, use a public HTTPS tunnel that forwards requests to <code>https://localhost:7283</code>. Telegram cannot reach localhost directly.</p>
+
+        <h3>Configure the database and bot</h3>
+        <p>Create <code>src/TelegramAgent/appsettings.local.json</code> outside <code>wwwroot</code>. Update the SQL Server connection string and both tokens. Replace the example domain with your public hostname, keeping <code>/api/bot</code>. Never publish real credentials.</p>
+        <pre><code>{
+  "ConnectionStrings": {
+    "SqlConnection": "Server=localhost;Database=TelegramAgent;Integrated Security=True;Encrypt=True"
+  },
+  "BotSettings": {
+    "BotToken": "&lt;bot-token&gt;",
+    "WebhookUri": "https://demo.example.com/api/bot",
+    "SecretToken": "&lt;webhook-secret&gt;"
+  }
+}</code></pre>
+
+        <h3>Run locally</h3>
+        <ol>
+            <li>Install the .NET 11 SDK and start the <code>https</code> profile in Visual Studio. On first launch, the app creates the <code>Users</code> table in your database.</li>
+            <li>Authorize your first user by adding a row to <code>Users</code>. Enter your numeric Telegram user ID in <code>TelegramId</code> and your email address in <code>Email</code>. Both must be unique. The database generates <code>Id</code>.</li>
+            <li>Send <code>Hello!</code> to the bot from that account. You should receive <code>You said: 'Hello!'</code> without restarting the server.</li>
+        </ol>
+    </main>
+</body>
+</html>

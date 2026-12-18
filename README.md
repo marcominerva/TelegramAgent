@@ -1,31 +1,39 @@
 # TelegramAgent
 
-TelegramAgent is a .NET 11 ASP.NET Core application that hosts a Telegram bot through a webhook. It provides the foundation for conversational automation while keeping Telegram request validation, user authorization, update deduplication, and message handling separated into dedicated components.
+TelegramAgent is an ASP.NET Core application built on .NET 11. It receives Telegram messages through a webhook and processes them only for users registered in SQL Server or Azure SQL.
 
 ## How it works
 
-At startup, `WebhookService` registers the configured public URL with Telegram and supplies a secret token. Telegram then sends updates to `POST /api/bot`; the webhook is removed when the application shuts down.
+At startup, the application applies pending Entity Framework Core migrations. `RegisterTelegramWebhookService` then registers the public webhook URL and secret with Telegram, requesting only `message` updates. It removes the webhook on graceful shutdown.
 
-Incoming updates pass through two endpoint filters before being processed:
+`POST /api/bot` requires authentication through a custom ASP.NET Core scheme:
 
-1. `ValidateTelegramBotFilter` verifies the `X-Telegram-Bot-Api-Secret-Token` header. Requests without the configured secret are acknowledged without being processed.
-2. `AuthorizedUserFilter` obtains the Telegram user ID from the update and delegates access control to `IUserAuthorizationService`. The current `StaticUserAuthorizationService` implementation is intended for testing and uses a hardcoded allowlist.
+1. `TelegramAuthenticationHandler` checks the `X-Telegram-Bot-Api-Secret-Token` header against the configured secret using a constant-time comparison.
+2. `UserAuthorizationService` looks up the sender's numeric ID (`message.from.id`) in `Users.TelegramId`. A Telegram username or chat ID is not a substitute for the sender's ID.
+3. For a matching user, the handler builds a `ClaimsPrincipal` from the database record and Telegram profile. `TelegramRequestCultureProvider` uses the sender's language code to select the request culture. The default is English.
 
-Accepted updates are checked by `UpdateDeduplicationService` to prevent repeated processing. The current handler:
+Authentication and authorization failures return HTTP 200 without processing the message, so Telegram does not retry delivery. **HTTP 200 alone does not mean the sender was authorized.**
 
-- replies to text messages by echoing their content;
-- downloads the largest available version of received photos to the system temporary directory;
-- recognizes location messages, with location handling still to be implemented;
-- ignores unsupported or non-message updates.
+## Message handling
 
-The bot endpoint always acknowledges filtered, duplicate, or unsupported updates with HTTP 200 so Telegram does not retry them unnecessarily.
+`UpdateDeduplicationService` tracks the last accepted update ID in memory per application instance. It skips equal or lower IDs unless five days have passed since the last accepted update.
+
+| Message type | Behavior |
+| --- | --- |
+| Text | Shows the typing indicator, waits one second, then replies in English with `You said: '<text>'`. |
+| Photo | Saves the largest available version to the system temporary directory. |
+| Location | Recognized, but no action is implemented yet. |
+| Other | Acknowledged without further processing. |
 
 ## Configuration
 
-Configure the `BotSettings` section in `src/TelegramAgent/appsettings.local.json` or through another ASP.NET Core configuration provider:
+Set both `ConnectionStrings:SqlConnection` and `BotSettings` in `src/TelegramAgent/appsettings.local.json` or through another ASP.NET Core configuration provider:
 
 ```json
 {
+  "ConnectionStrings": {
+    "SqlConnection": "<sql-server-or-azure-sql-connection-string>"
+  },
   "BotSettings": {
     "BotToken": "<telegram-bot-token>",
     "WebhookUri": "https://<public-host>/api/bot",
@@ -34,26 +42,30 @@ Configure the `BotSettings` section in `src/TelegramAgent/appsettings.local.json
 }
 ```
 
-`appsettings.local.json` is optional and loaded with reload-on-change enabled. Do not commit real bot tokens or webhook secrets.
+`appsettings.local.json` is optional and loaded with reload-on-change enabled. Do not commit database credentials, bot tokens, or webhook secrets.
 
-The webhook URI must be publicly reachable over HTTPS for Telegram to deliver updates.
+- **Database:** The application selects Azure SQL when the connection string contains `windows.net`. Otherwise, it configures SQL Server with compatibility level 170 and connection retries. The database account needs permission to apply migrations.
+- **Webhook:** Telegram must be able to reach `WebhookUri` over HTTPS. For local development, use a public HTTPS tunnel that forwards `/api/bot` to the running application.
 
 ## Run locally
 
-The project requires the .NET 11 SDK. After providing valid configuration, run:
+Install the .NET 11 SDK, configure the database and webhook, then run the following command from the repository root:
 
 ```bash
-dotnet run --project src/TelegramAgent/TelegramAgent.csproj
+dotnet run --project src/TelegramAgent/TelegramAgent.csproj --launch-profile https
 ```
 
-## Main components
+### Open the setup guide
 
-| Component | Responsibility |
-| --- | --- |
-| `Program.cs` | Configures dependency injection, the Telegram client, middleware, filters, and the webhook endpoint. |
-| `WebhookService` | Registers and removes the Telegram webhook with the configured secret token. |
-| `ValidateTelegramBotFilter` | Validates that webhook calls carry the expected Telegram secret header. |
-| `AuthorizedUserFilter` | Rejects updates that do not belong to an authorized Telegram user. |
-| `IUserAuthorizationService` | Defines the abstraction used to supply a different authorization strategy. |
-| `StaticUserAuthorizationService` | Provides the current test-only, hardcoded allowlist implementation. |
-| `UpdateDeduplicationService` | Suppresses duplicate update IDs while accounting for Telegram ID resets after inactivity. |
+Open `https://localhost:7283/` with the `https` profile. Visual Studio opens the landing page automatically. Telegram cannot reach `localhost` directly: set `WebhookUri` to the public HTTPS tunnel URL ending in `/api/bot`.
+
+The page links to the GitHub repository and shows a sample configuration and first-user instructions under **Configuration and local setup**. The page is public and static: keep real settings outside `wwwroot` and test messaging in Telegram.
+
+The page and its styles are in [index.html](src/TelegramAgent/wwwroot/index.html) and [site.css](src/TelegramAgent/wwwroot/css/site.css). Both are served directly from `wwwroot` without a frontend build step.
+
+### Authorize the first user
+
+The initial migration creates an empty `Users` table. The bot does not register senders automatically.
+
+1. After the first startup, add a row to `Users` with the sender's numeric `TelegramId` and an `Email` of up to 120 characters. Both values must be unique. The database generates `Id` automatically.
+2. Send `Hello!` to the bot from that Telegram account. You should see `You said: 'Hello!'`. No restart is needed because the application checks the database on each request.
