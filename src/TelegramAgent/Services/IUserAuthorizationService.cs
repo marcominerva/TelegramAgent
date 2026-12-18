@@ -1,3 +1,5 @@
+using TelegramAgent.Data.Entities;
+
 namespace TelegramAgent.Services;
 
 /// <summary>
@@ -5,5 +7,5 @@ namespace TelegramAgent.Services;
 /// </summary>
 public interface IUserAuthorizationService
 {
-    Task<bool> IsAuthorizedAsync(long telegramUserId, CancellationToken cancellationToken = default);
+    Task<User?> GetUserByTelegramIdAsync(long telegramUserId, CancellationToken cancellationToken = default);
 }
